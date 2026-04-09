@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张文旭 | 人工智能训练师</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --深空黑: #050508;
+            --电光青: #00d4ff;
+            --霓虹紫: #7b2cbf;
+            --洋红: #ff0080;
+            --玻璃背景: rgba(255, 255, 255, 0.03);
+            --科技投影: rgba(0, 212, 255, 0.15);
+        }
+
+        body {
+            background: var(--深空黑);
+            color: white;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .鼠标痕迹容器 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .鼠标痕迹 {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: 痕迹消失 1.2s forwards;
+        }
+
+        @keyframes 痕迹消失 {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.1);
+            }
+        }
+
+        .鲲切换动画 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--深空黑);
+            z-index: 99999;
+            display: none;
+            overflow: hidden;
+        }
+
+        .鲲切换动画.显示 {
+            display: block;
+        }
+
+        .扫描线层 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.3),
+                rgba(0, 0, 0, 0.3) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .网格背景 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: 网格移动 20s linear infinite;
+        }
+
+        @keyframes 网格移动 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .鱼变鲲容器 {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+
+        .鱼形态 {
+            position: relative;
+            width: 260px;
+            height: 110px;
+            animation: 鱼变大 0.8s ease-in-out 0.2s forwards;
+        }
+
+        .鱼身主体 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(0, 212, 255, 0.5) 0%, 
+                rgba(123, 44, 191, 0.5) 50%, 
+                rgba(0, 212, 255, 0.5) 100%);
+            border: 2px solid var(--电光青);
+            border-radius: 50% 30% 30% 50% / 50% 50% 50% 50%;
+            box-shadow: 
+                0 0 80px rgba(0, 212, 255, 0.8),
+                inset 0 0 40px rgba(0, 212, 255, 0.4);
+            animation: 鱼发光 0.3s infinite alternate;
+        }
+
+        .鱼眼主体 {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--电光青);
+            border-radius: 50%;
+            top: 26px;
+            left: 38px;
+            box-shadow: 0 0 40px var(--电光青);
+        }
+
+        .鱼尾主体 {
+            position: absolute;
+            right: -42px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 52px solid rgba(0, 212, 255, 0.7);
+            border-top: 42px solid transparent;
+            border-bottom: 42px solid transparent;
+        }
+
+        .上鱼鳍主体 {
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 22px solid transparent;
+            border-right: 22px solid transparent;
+            border-bottom: 38px solid rgba(123, 44, 191, 0.8);
+        }
+
+        @keyframes 鱼变大 {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        @keyframes 鱼发光 {
+            0% { box-shadow: 0 0 80px rgba(0, 212, 255, 0.8), inset 0 0 40px rgba(0, 212, 255, 0.4); }
+            100% { box-shadow: 0 0 150px rgba(255, 0, 128, 1), inset 0 0 60px rgba(255, 0, 128, 0.5); }
+        }
+
+        .鲲形态 {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            animation: 鲲出现 1s ease-out 1s forwards;
+        }
+
+        .鲲身体 {
+            position: relative;
+            width: 500px;
+            height: 250px;
+            background: linear-gradient(180deg, 
+                rgba(123, 44, 191, 0.6) 0%, 
+                rgba(0, 212, 255, 0.6) 50%, 
+                rgba(255, 0, 128, 0.6) 100%);
+            border: 3px solid;
+            border-image: linear-gradient(90deg, var(--电光青), var(--霓虹紫), var(--洋红)) 1;
+            border-radius: 40% 60% 55% 45% / 60% 40% 60% 40%;
+            box-shadow: 
+                0 0 100px rgba(123, 44, 191, 0.8),
+                0 0 200px rgba(0, 212, 255, 0.5),
+                inset 0 0 80px rgba(0, 212, 255, 0.3);
+            animation: 鲲脉冲 0.5s infinite alternate;
+        }
+
+        .鲲眼睛 {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #fff 30%, var(--电光青) 100%);
+            border-radius: 50%;
+            top: 50px;
+            left: 60px;
+            box-shadow: 0 0 60px var(--电光青);
+            animation: 鲲眨眼 2s infinite;
+        }
+
+        .鲲翅膀 {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 400px;
+            border: 2px solid transparent;
+            border-top: 2px solid var(--霓虹紫);
+            border-bottom: 2px solid var(--洋红);
+            border-radius: 50%;
+            animation: 翅膀扇动 0.8s infinite alternate;
+        }
+
+        .鲲翅膀::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            height: 350px;
+            border: 1px solid var(--电光青);
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+
+        .鲲数据流动 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .数据粒子 {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--电光青);
+            border-radius: 50%;
+            animation: 数据流动 1.5s linear infinite;
+        }
+
+        @keyframes 鲲出现 {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @keyframes 鲲脉冲 {
+            0% { box-shadow: 0 0 100px rgba(123, 44, 191, 0.8), 0 0 200px rgba(0, 212, 255, 0.5); }
+            100% { box-shadow: 0 0 150px rgba(255, 0, 128, 1), 0 0 250px rgba(123, 44, 191, 0.8); }
+        }
+
+        @keyframes 鲲眨眼 {
+            0%, 85%, 100% { transform: scaleY(1); }
+            90% { transform: scaleY(0.1); }
+        }
+
+        @keyframes 翅膀扇动 {
+            0% { transform: translate(-50%, -50%) rotateX(10deg) scaleY(0.8); }
+            100% { transform: translate(-50%, -50%) rotateX(-10deg) scaleY(1.2); }
+        }
+
+        @keyframes 数据流动 {
+            0% { transform: translateY(100vh); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh); opacity: 0; }
+        }
+
+        .切换文字 {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5rem;
+            letter-spacing: 1rem;
+            background: linear-gradient(90deg, var(--电光青), var(--霓虹紫), var(--洋红));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: 文字显示 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes 文字显示 {
+            0% { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .矩阵雨容器 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.12;
+        }
+
+        .矩阵雨列 {
+            position: absolute;
+            top: -100%;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--电光青);
+            writing-mode: vertical-rl;
+            animation: 矩阵下落 linear infinite;
+        }
+
+        @keyframes 矩阵下落 {
+            to {
+                transform: translateY(200vh);
+            }
+        }
+
+        .自定义光标 {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--电光青);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease, width 0.2s, height 0.2s;
+        }
+
+        .自定义光标.悬停 {
+            width: 48px;
+            height: 48px;
+            border-color: var(--霓虹紫);
+        }
+
+        .自定义光标::before,
+        .自定义光标::after {
+            content: '';
+            position: absolute;
+            background: var(--电光青);
+            transition: background 0.2s;
+        }
+
+        .自定义光标.悬停::before,
+        .自定义光标.悬停::after {
+            background: var(--霓虹紫);
+        }
+
+        .自定义光标::before {
+            width: 2px;
+            height: 10px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .自定义光标::after {
+            width: 10px;
+            height: 2px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .扫描线 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.5;
+        }
+
+        .粒子容器 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .粒子 {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--电光青);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: 粒子消失 2.5s forwards;
+            box-shadow: 0 0 10px var(--电光青);
+        }
+
+        @keyframes 粒子消失 {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+        }
+
+        .导航栏 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(5, 5, 8, 0.98) 0%, transparent 100%);
+            backdrop-filter: blur(15px);
+        }
+
+        .导航标志 {
+            font-size: 1.5rem;
+            font-weight: 100;
+            letter-spacing: 0.3rem;
+            background: linear-gradient(90deg, var(--电光青), var(--霓虹紫));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .导航标志:hover {
+            opacity: 0.8;
+        }
+
+        .导航链接列表 {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .导航链接 {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 0.95rem;
+            letter-spacing: 0.1rem;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .导航链接::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--电光青);
+            transition: width 0.3s;
+        }
+
+        .导航链接:hover,
+        .导航链接.激活 {
+            color: var(--电光青);
+        }
+
+        .导航链接:hover::after,
+        .导航链接.激活::after {
+            width: 100%;
+        }
+
+        .页面 {
+            display: none;
+            min-height: 100vh;
+            padding-top: 100px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .页面.激活 {
+            display: block;
+            animation: 淡入 0.6s ease;
+        }
+
+        @keyframes 淡入 {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .英雄区 {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .星空背景 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, white, transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, white, transparent),
+                radial-gradient(2px 2px at 160px 120px, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 230px 80px, white, transparent),
+                radial-gradient(2px 2px at 300px 150px, rgba(255,255,255,0.7), transparent),
+                radial-gradient(1px 1px at 370px 50px, white, transparent),
+                radial-gradient(2px 2px at 450px 180px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 520px 100px, white, transparent),
+                radial-gradient(2px 2px at 600px 50px, rgba(255,255,255,0.6), transparent);
+            background-repeat: repeat;
+            background-size: 650px 220px;
+            animation: 星星闪烁 8s ease-in-out infinite;
+        }
+
+        @keyframes 星星闪烁 {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .鱼容器 {
+            position: relative;
+            width: 550px;
+            height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 2500px;
+        }
+
+        .终极投影 {
+            position: absolute;
+            width: 550px;
+            height: 550px;
+            border: 2px solid var(--科技投影);
+            box-shadow: 
+                0 0 100px var(--科技投影),
+                0 0 200px rgba(0, 212, 255, 0.3),
+                inset 0 0 100px var(--科技投影);
+            animation: 终极科技脉冲 2.5s ease-in-out infinite;
+            border-radius: 50%;
+        }
+
+        @keyframes 终极科技脉冲 {
+            0%, 100% { 
+                opacity: 0.4; 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 
+                    0 0 100px var(--科技投影),
+                    0 0 200px rgba(0, 212, 255, 0.3),
+                    inset 0 0 100px var(--科技投影);
+            }
+            50% { 
+                opacity: 0.8; 
+                transform: scale(1.1) rotate(180deg);
+                box-shadow: 
+                    0 0 150px var(--科技投影),
+                    0 0 300px rgba(255, 0, 128, 0.4),
+                    inset 0 0 150px var(--科技投影);
+            }
+        }
+
+        .机械鱼, .机械鲲 {
+            position: absolute;
+            transform-style: preserve-3d;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .机械鱼.显示, .机械鲲.显示 {
+            opacity: 1;
+        }
+
+        .机械鱼 {
+            width: 350px;
+            height: 160px;
+            animation: 机械鱼3D游动 5s ease-in-out infinite;
+        }
+
+        @keyframes 机械鱼3D游动 {
+            0%, 100% { 
+                transform: translateY(0) rotateX(15deg) rotateY(-15deg) rotateZ(0deg);
+            }
+            25% { 
+                transform: translateY(-40px) rotateX(-10deg) rotateY(20deg) rotateZ(3deg);
+            }
+            50% { 
+                transform: translateY(0) rotateX(15deg) rotateY(-15deg) rotateZ(0deg);
+            }
+            75% { 
+                transform: translateY(40px) rotateX(-10deg) rotateY(20deg) rotateZ(-3deg);
+            }
+        }
+
+        .机械鱼身体 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(0, 212, 255, 0.2) 0%, 
+                rgba(123, 44, 191, 0.3) 30%,
+                rgba(255, 0, 128, 0.25) 50%,
+                rgba(123, 44, 191, 0.3) 70%,
+                rgba(0, 212, 255, 0.2) 100%);
+            border: 3px solid transparent;
+            border-image: linear-gradient(135deg, var(--电光青), var(--霓虹紫), var(--洋红), var(--电光青)) 1;
+            border-radius: 60% 30% 30% 60% / 50% 50% 50% 50%;
+            box-shadow: 
+                0 0 80px rgba(0, 212, 255, 0.9),
+                0 0 150px rgba(123, 44, 191, 0.6),
+                0 0 250px rgba(255, 0, 128, 0.4),
+                inset 0 0 60px rgba(0, 212, 255, 0.4),
+                inset 0 0 100px rgba(123, 44, 191, 0.2);
+            animation: 机械鱼发光 0.5s infinite alternate;
+        }
+
+        .机械鱼身体::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(255, 0, 128, 0.2) 0%, transparent 50%);
+            border-radius: inherit;
+        }
+
+        @keyframes 机械鱼发光 {
+            0% { 
+                box-shadow: 
+                    0 0 80px rgba(0, 212, 255, 0.9),
+                    0 0 150px rgba(123, 44, 191, 0.6),
+                    0 0 250px rgba(255, 0, 128, 0.4),
+                    inset 0 0 60px rgba(0, 212, 255, 0.4),
+                    inset 0 0 100px rgba(123, 44, 191, 0.2);
+            }
+            100% { 
+                box-shadow: 
+                    0 0 120px rgba(255, 0, 128, 1),
+                    0 0 200px rgba(0, 212, 255, 0.7),
+                    0 0 350px rgba(123, 44, 191, 0.5),
+                    inset 0 0 80px rgba(255, 0, 128, 0.5),
+                    inset 0 0 120px rgba(0, 212, 255, 0.3);
+            }
+        }
+
+        .机械鱼眼睛 {
+            position: absolute;
+            width: 35px;
+            height: 35px;
+            background: radial-gradient(circle, #fff 20%, var(--电光青) 50%, var(--霓虹紫) 80%, transparent 100%);
+            border-radius: 50%;
+            top: 30px;
+            left: 50px;
+            box-shadow: 0 0 60px var(--电光青), 0 0 100px var(--电光青);
+            animation: 机械鱼眨眼 3s infinite, 眼睛脉冲 0.8s infinite alternate;
+            border: 2px solid var(--霓虹紫);
+        }
+
+        .机械鱼眼睛::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #000;
+            border-radius: 50%;
+            top: 5px;
+            left: 5px;
+            animation: 眼球移动 4s infinite alternate;
+        }
+
+        @keyframes 眼球移动 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(10px, 10px); }
+        }
+
+        @keyframes 机械鱼眨眼 {
+            0%, 85%, 100% { transform: scaleY(1); }
+            90% { transform: scaleY(0.05); }
+        }
+
+        @keyframes 眼睛脉冲 {
+            0% { box-shadow: 0 0 60px var(--电光青), 0 0 100px var(--电光青); }
+            100% { box-shadow: 0 0 90px var(--洋红), 0 0 150px var(--洋红); }
+        }
+
+        .机械鱼尾巴 {
+            position: absolute;
+            right: -80px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px;
+            height: 120px;
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.8) 0%, rgba(123, 44, 191, 0.8) 100%);
+            border-radius: 0 50% 50% 0;
+            filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.8));
+            animation: 机械鱼尾巴摆动 0.8s ease-in-out infinite;
+        }
+
+        .机械鱼尾巴::before {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 20px;
+            width: 20px;
+            height: 80px;
+            background: linear-gradient(90deg, rgba(123, 44, 191, 0.8) 0%, rgba(255, 0, 128, 0.8) 100%);
+            border-radius: 0 50% 50% 0;
+        }
+
+        @keyframes 机械鱼尾巴摆动 {
+            0%, 100% { transform: translateY(-50%) rotate(-20deg); }
+            50% { transform: translateY(-50%) rotate(20deg); }
+        }
+
+        .机械鱼上鳍 {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(180deg, rgba(123, 44, 191, 0.9) 0%, rgba(0, 212, 255, 0.9) 100%);
+            border-radius: 50% 50% 0 0;
+            filter: drop-shadow(0 0 25px rgba(123, 44, 191, 0.9));
+            animation: 鱼鳍摆动 1.2s ease-in-out infinite;
+        }
+
+        .机械鱼下鳍 {
+            position: absolute;
+            bottom: -35px;
+            left: 42%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 35px;
+            background: linear-gradient(0deg, rgba(0, 212, 255, 0.9) 0%, rgba(123, 44, 191, 0.9) 100%);
+            border-radius: 0 0 50% 50%;
+            filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.9));
+            animation: 鱼鳍摆动 1.5s ease-in-out infinite reverse;
+        }
+
+        @keyframes 鱼鳍摆动 {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(15deg); }
+        }
+
+        .机械鱼鳞片 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            overflow: hidden;
+        }
+
+        .机械鱼鳞片::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 60% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 30% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 20%);
+        }
+
+        .机械鱼电路 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.55;
+            background-image: 
+                linear-gradient(90deg, var(--电光青) 1px, transparent 1px),
+                linear-gradient(var(--电光青) 1px, transparent 1px);
+            background-size: 25px 25px;
+            border-radius: 60% 30% 30% 60% / 50% 50% 50% 50%;
+        }
+
+        .机械鱼电路::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            width: 90%;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--电光青), 
+                var(--霓虹紫),
+                var(--洋红),
+                var(--霓虹紫),
+                var(--电光青),
+                transparent);
+            animation: 机械鱼数据流动 1.8s linear infinite;
+        }
+
+        @keyframes 机械鱼数据流动 {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        .机械鲲 {
+            width: 520px;
+            height: 260px;
+            animation: 机械鲲3D游动 6s ease-in-out infinite;
+        }
+
+        @keyframes 机械鲲3D游动 {
+            0%, 100% { 
+                transform: translateY(0) rotateX(20deg) rotateY(-20deg) rotateZ(0deg) scale(1);
+            }
+            25% { 
+                transform: translateY(-50px) rotateX(-15deg) rotateY(25deg) rotateZ(5deg) scale(1.05);
+            }
+            50% { 
+                transform: translateY(0) rotateX(20deg) rotateY(-20deg) rotateZ(0deg) scale(1);
+            }
+            75% { 
+                transform: translateY(50px) rotateX(-15deg) rotateY(25deg) rotateZ(-5deg) scale(1.05);
+            }
+        }
+
+        .机械鲲身体 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, 
+                rgba(123, 44, 191, 0.25) 0%, 
+                rgba(0, 212, 255, 0.35) 30%,
+                rgba(255, 0, 128, 0.3) 50%,
+                rgba(0, 212, 255, 0.35) 70%,
+                rgba(123, 44, 191, 0.25) 100%);
+            border: 4px solid transparent;
+            border-image: linear-gradient(180deg, var(--电光青), var(--霓虹紫), var(--洋红), var(--电光青)) 1;
+            border-radius: 40% 60% 50% 50% / 65% 35% 65% 35%;
+            box-shadow: 
+                0 0 120px rgba(123, 44, 191, 1),
+                0 0 250px rgba(0, 212, 255, 0.7),
+                0 0 400px rgba(255, 0, 128, 0.5),
+                inset 0 0 100px rgba(123, 44, 191, 0.5),
+                inset 0 0 150px rgba(0, 212, 255, 0.3);
+            animation: 机械鲲发光 0.6s infinite alternate;
+        }
+
+        .机械鲲身体::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 30% 30%, rgba(0, 212, 255, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 70% 70%, rgba(255, 0, 128, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(123, 44, 191, 0.2) 0%, transparent 40%);
+            border-radius: inherit;
+        }
+
+        @keyframes 机械鲲发光 {
+            0% { 
+                box-shadow: 
+                    0 0 120px rgba(123, 44, 191, 1),
+                    0 0 250px rgba(0, 212, 255, 0.7),
+                    0 0 400px rgba(255, 0, 128, 0.5),
+                    inset 0 0 100px rgba(123, 44, 191, 0.5),
+                    inset 0 0 150px rgba(0, 212, 255, 0.3);
+            }
+            100% { 
+                box-shadow: 
+                    0 0 180px rgba(255, 0, 128, 1),
+                    0 0 350px rgba(123, 44, 191, 0.8),
+                    0 0 550px rgba(0, 212, 255, 0.6),
+                    inset 0 0 150px rgba(255, 0, 128, 0.6),
+                    inset 0 0 200px rgba(123, 44, 191, 0.4);
+            }
+        }
+
+        .机械鲲眼睛 {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #fff 15%, var(--霓虹紫) 40%, var(--电光青) 70%, transparent 100%);
+            border-radius: 50%;
+            top: 60px;
+            left: 80px;
+            box-shadow: 0 0 100px var(--霓虹紫), 0 0 180px var(--霓虹紫);
+            animation: 机械鲲眨眼 4s infinite, 鲲眼睛脉冲 1s infinite alternate;
+            border: 3px solid var(--洋红);
+        }
+
+        .机械鲲眼睛::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #000;
+            border-radius: 50%;
+            top: 10px;
+            left: 10px;
+            animation: 鲲眼球移动 5s infinite alternate;
+        }
+
+        @keyframes 鲲眼球移动 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+
+        @keyframes 机械鲲眨眼 {
+            0%, 82%, 100% { transform: scaleY(1); }
+            88% { transform: scaleY(0.03); }
+        }
+
+        @keyframes 鲲眼睛脉冲 {
+            0% { box-shadow: 0 0 100px var(--霓虹紫), 0 0 180px var(--霓虹紫); }
+            100% { box-shadow: 0 0 150px var(--洋红), 0 0 250px var(--洋红); }
+        }
+
+        .机械鲲翅膀 {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 450px;
+        }
+
+        .机械鲲左翅膀 {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 350px;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.3) 0%, rgba(123, 44, 191, 0.3) 100%);
+            border: 2px solid var(--电光青);
+            border-radius: 50% 0 0 50%;
+            animation: 鲲左翅膀扇动 1s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 50px rgba(0, 212, 255, 0.8));
+        }
+
+        .机械鲲右翅膀 {
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 350px;
+            height: 200px;
+            background: linear-gradient(225deg, rgba(0, 212, 255, 0.3) 0%, rgba(123, 44, 191, 0.3) 100%);
+            border: 2px solid var(--霓虹紫);
+            border-radius: 0 50% 50% 0;
+            animation: 鲲右翅膀扇动 1s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 50px rgba(123, 44, 191, 0.8));
+        }
+
+        @keyframes 鲲左翅膀扇动 {
+            0% { transform: translateY(-50%) rotateX(20deg) scaleX(0.8); }
+            100% { transform: translateY(-50%) rotateX(-20deg) scaleX(1.2); }
+        }
+
+        @keyframes 鲲右翅膀扇动 {
+            0% { transform: translateY(-50%) rotateX(-20deg) scaleX(0.8); }
+            100% { transform: translateY(-50%) rotateX(20deg) scaleX(1.2); }
+        }
+
+        .机械鲲尾巴 {
+            position: absolute;
+            right: -100px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100px;
+            height: 160px;
+            background: linear-gradient(90deg, rgba(123, 44, 191, 0.8) 0%, rgba(255, 0, 128, 0.8) 100%);
+            border-radius: 0 50% 50% 0;
+            filter: drop-shadow(0 0 40px rgba(123, 44, 191, 0.9));
+            animation: 机械鲲尾巴摆动 0.9s ease-in-out infinite;
+        }
+
+        .机械鲲尾巴::before {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: 30px;
+            width: 30px;
+            height: 100px;
+            background: linear-gradient(90deg, rgba(255, 0, 128, 0.8) 0%, rgba(0, 212, 255, 0.8) 100%);
+            border-radius: 0 50% 50% 0;
+        }
+
+        @keyframes 机械鲲尾巴摆动 {
+            0%, 100% { transform: translateY(-50%) rotate(-15deg); }
+            50% { transform: translateY(-50%) rotate(15deg); }
+        }
+
+        .机械鲲鲲鳍 {
+            position: absolute;
+            bottom: -40px;
+            left: 20%;
+            width: 80px;
+            height: 40px;
+            background: linear-gradient(0deg, rgba(0, 212, 255, 0.9) 0%, rgba(123, 44, 191, 0.9) 100%);
+            border-radius: 0 0 50% 50%;
+            filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.9));
+            animation: 鲲鳍摆动 1.5s ease-in-out infinite;
+        }
+
+        @keyframes 鲲鳍摆动 {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .机械鲲鳞片 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            overflow: hidden;
+        }
+
+        .机械鲲鳞片::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 45% 55%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 65% 35%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 35% 85%, rgba(255, 255, 255, 0.1) 0%, transparent 20%);
+        }
+
+        .机械鲲电路 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.5;
+            background-image: 
+                linear-gradient(90deg, var(--霓虹紫) 1px, transparent 1px),
+                linear-gradient(var(--洋红) 1px, transparent 1px);
+            background-size: 30px 30px;
+            border-radius: 40% 60% 50% 50% / 65% 35% 65% 35%;
+        }
+
+        .机械鲲电路::before {
+            content: '';
+            position: absolute;
+            top: 30%;
+            left: 3%;
+            width: 94%;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--霓虹紫), 
+                var(--洋红),
+                var(--电光青),
+                var(--霓虹紫),
+                transparent);
+            animation: 机械鲲数据流动 2s linear infinite;
+        }
+
+        .机械鲲电路::after {
+            content: '';
+            position: absolute;
+            bottom: 30%;
+            left: 3%;
+            width: 94%;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--电光青), 
+                var(--霓虹紫),
+                var(--洋红),
+                var(--电光青),
+                transparent);
+            animation: 机械鲲数据流动 2.5s linear infinite reverse;
+        }
+
+        @keyframes 机械鲲数据流动 {
+            0% { opacity: 0.25; }
+            50% { opacity: 1; }
+            100% { opacity: 0.25; }
+        }
+
+        .旋转光环 {
+            position: absolute;
+            width: 480px;
+            height: 480px;
+            border: 3px solid transparent;
+            border-top-color: var(--电光青);
+            border-radius: 50%;
+            animation: 光环旋转 2.8s linear infinite;
+        }
+
+        .旋转光环:nth-child(2) {
+            width: 420px;
+            height: 420px;
+            border-top-color: var(--霓虹紫);
+            animation-duration: 3.8s;
+            animation-direction: reverse;
+        }
+
+        .旋转光环:nth-child(3) {
+            width: 360px;
+            height: 360px;
+            border-top-color: var(--洋红);
+            animation-duration: 4.8s;
+        }
+
+        .旋转光环:nth-child(4) {
+            width: 300px;
+            height: 300px;
+            border-top-color: var(--电光青);
+            animation-duration: 5.8s;
+            animation-direction: reverse;
+            opacity: 0.5;
+        }
+
+        @keyframes 光环旋转 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .姓名区域 {
+            margin-top: 70px;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .主姓名 {
+            font-size: 4.8rem;
+            font-weight: 100;
+            letter-spacing: 2rem;
+            background: linear-gradient(90deg, var(--电光青), var(--霓虹紫), var(--洋红));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: 文字故障 5.5s infinite;
+        }
+
+        @keyframes 文字故障 {
+            0%, 89%, 100% { 
+                text-shadow: none;
+                transform: translate(0);
+            }
+            90% {
+                text-shadow: 
+                    3px 0 var(--电光青),
+                    -3px 0 var(--洋红);
+                transform: translate(-3px, 2px);
+            }
+            91% {
+                text-shadow: 
+                    -3px 0 var(--电光青),
+                    3px 0 var(--洋红);
+                transform: translate(3px, -2px);
+            }
+            92% {
+                text-shadow: none;
+                transform: translate(0);
+            }
+        }
+
+        .职位介绍 {
+            margin-top: 35px;
+            font-size: 1.15rem;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            line-height: 1.9;
+        }
+
+        .打字机效果 {
+            display: inline-block;
+            overflow: hidden;
+            border-right: 2px solid var(--电光青);
+            white-space: nowrap;
+            animation: 光标闪烁 0.8s infinite;
+        }
+
+        @keyframes 光标闪烁 {
+            0%, 100% { border-color: var(--电光青); }
+            50% { border-color: transparent; }
+        }
+
+        .滚动提示 {
+            position: absolute;
+            bottom: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 20;
+        }
+
+        .滚动文字 {
+            font-size: 0.85rem;
+            letter-spacing: 0.35rem;
+            color: var(--电光青);
+            opacity: 0.75;
+        }
+
+        .滚动箭头 {
+            width: 32px;
+            height: 55px;
+            border: 2px solid var(--电光青);
+            border-radius: 22px;
+            position: relative;
+            opacity: 0.75;
+        }
+
+        .滚动箭头::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 12px;
+            background: var(--电光青);
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+            animation: 向下滚动 1.6s infinite;
+        }
+
+        @keyframes 向下滚动 {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(25px); }
+        }
+
+        .内容区域 {
+            padding: 100px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .区块标题 {
+            font-size: 2.3rem;
+            font-weight: 100;
+            letter-spacing: 0.7rem;
+            margin-bottom: 70px;
+            color: var(--电光青);
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .区块标题::before {
+            content: '';
+            width: 70px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--电光青));
+        }
+
+        .卡片网格 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 40px;
+        }
+
+        .卡片 {
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            padding: 50px;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .卡片::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.15), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .卡片:hover::before {
+            left: 100%;
+        }
+
+        .卡片:hover {
+            border-color: var(--电光青);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.3);
+            transform: translateY(-10px);
+        }
+
+        .卡片图标 {
+            font-size: 3.8rem;
+            margin-bottom: 25px;
+        }
+
+        .卡片标题 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .卡片描述 {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 2;
+            font-size: 1.05rem;
+        }
+
+        .服务专区 {
+            margin-top: 120px;
+        }
+
+        .服务卡片 {
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            padding: 60px;
+            border-radius: 16px;
+            backdrop-filter: blur(15px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .服务卡片::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--电光青), var(--霓虹紫), var(--洋红));
+        }
+
+        .服务标题 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .服务列表 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .服务项 {
+            padding: 25px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .服务项:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--电光青);
+        }
+
+        .服务项标题 {
+            font-size: 1.25rem;
+            color: var(--电光青);
+            margin-bottom: 12px;
+        }
+
+        .服务项描述 {
+            color: rgba(255, 255, 255, 0.65);
+            line-height: 1.8;
+            font-size: 0.98rem;
+        }
+
+        .页脚 {
+            text-align: center;
+            padding: 80px 20px;
+            border-top: 1px solid rgba(0, 212, 255, 0.12);
+            font-family: 'Consolas', 'Courier New', 'Microsoft YaHei', monospace;
+        }
+
+        .页脚文字 {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.95rem;
+        }
+
+        .页脚文字::before {
+            content: '管理员@系统:~$ ';
+            color: var(--电光青);
+        }
+
+        .科乐美提示 {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .博客时间线 {
+            position: relative;
+            padding-left: 70px;
+        }
+
+        .博客时间线::before {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--电光青), var(--霓虹紫), var(--洋红));
+        }
+
+        .博客项目 {
+            position: relative;
+            margin-bottom: 65px;
+            padding: 40px;
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            transition: all 0.4s;
+        }
+
+        .博客项目::before {
+            content: '';
+            position: absolute;
+            left: -48px;
+            top: 40px;
+            width: 16px;
+            height: 16px;
+            background: var(--电光青);
+            border-radius: 50%;
+            box-shadow: 0 0 30px var(--电光青);
+        }
+
+        .博客项目:hover {
+            border-color: var(--电光青);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.3);
+            transform: translateX(15px);
+        }
+
+        .博客日期 {
+            color: var(--霓虹紫);
+            font-size: 0.9rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            margin-bottom: 15px;
+        }
+
+        .博客标题 {
+            font-size: 1.7rem;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .博客摘要 {
+            color: rgba(255, 255, 255, 0.72);
+            line-height: 2;
+            font-size: 1.08rem;
+        }
+
+        .博客标签 {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .博客标签项 {
+            padding: 7px 20px;
+            background: rgba(0, 212, 255, 0.12);
+            border: 1px solid rgba(0, 212, 255, 0.32);
+            border-radius: 22px;
+            font-size: 0.85rem;
+            color: var(--电光青);
+        }
+
+        .技能网络 {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            padding: 70px 0;
+        }
+
+        .技能节点 {
+            padding: 35px 45px;
+            background: var(--玻璃背景);
+            border: 2px solid rgba(0, 212, 255, 0.32);
+            border-radius: 18px;
+            backdrop-filter: blur(15px);
+            transition: all 0.5s;
+            position: relative;
+            cursor: pointer;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .技能节点::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 18px;
+            background: linear-gradient(45deg, var(--电光青), var(--霓虹紫), var(--洋红));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .技能节点:hover::before {
+            opacity: 1;
+        }
+
+        .技能节点:hover {
+            transform: scale(1.15);
+            border-color: transparent;
+            box-shadow: 0 0 60px rgba(0, 212, 255, 0.5);
+        }
+
+        .技能名称 {
+            font-size: 1.35rem;
+            color: white;
+            margin-bottom: 18px;
+        }
+
+        .技能等级 {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .技能等级填充 {
+            height: 100%;
+            background: linear-gradient(90deg, var(--电光青), var(--霓虹紫));
+            border-radius: 3px;
+            transition: width 1.2s ease;
+        }
+
+        .技能分类 {
+            width: 100%;
+            text-align: center;
+            margin: 45px 0 20px;
+            font-size: 1.5rem;
+            color: var(--电光青);
+            letter-spacing: 0.5rem;
+        }
+
+        .技能弹窗 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 8, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .技能弹窗.显示 {
+            display: flex;
+            animation: 弹窗淡入 0.3s ease;
+        }
+
+        @keyframes 弹窗淡入 {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .技能弹窗内容 {
+            background: var(--玻璃背景);
+            border: 2px solid var(--电光青);
+            padding: 60px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 90%;
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .关闭按钮 {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            font-size: 2rem;
+            color: var(--电光青);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .关闭按钮:hover {
+            color: var(--洋红);
+            transform: rotate(90deg);
+        }
+
+        .弹窗标题 {
+            font-size: 2.2rem;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .弹窗等级 {
+            font-size: 1.1rem;
+            color: var(--霓虹紫);
+            margin-bottom: 30px;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .弹窗描述 {
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 2;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .弹窗应用场景 {
+            padding: 25px;
+            background: rgba(0, 212, 255, 0.08);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+        }
+
+        .应用场景标题 {
+            color: var(--电光青);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .应用场景列表 {
+            list-style: none;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.9;
+        }
+
+        .应用场景列表 li::before {
+            content: '▸ ';
+            color: var(--电光青);
+        }
+
+        .关于时间线 {
+            position: relative;
+            padding: 70px 0;
+        }
+
+        .关于项目 {
+            display: flex;
+            gap: 60px;
+            margin-bottom: 80px;
+            align-items: flex-start;
+        }
+
+        .关于年份 {
+            flex-shrink: 0;
+            width: 130px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--电光青), var(--霓虹紫));
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .关于内容 {
+            flex: 1;
+            padding: 40px;
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+        }
+
+        .关于标题 {
+            font-size: 1.6rem;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .关于描述 {
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 2;
+            font-size: 1.08rem;
+        }
+
+        .关于统计 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin-bottom: 70px;
+        }
+
+        .统计卡片 {
+            text-align: center;
+            padding: 50px;
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            transition: all 0.4s;
+        }
+
+        .统计卡片:hover {
+            transform: translateY(-8px);
+            border-color: var(--电光青);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.25);
+        }
+
+        .统计数字 {
+            font-size: 3.8rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--电光青), var(--霓虹紫));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .统计标签 {
+            color: rgba(255, 255, 255, 0.68);
+            font-size: 1.05rem;
+            letter-spacing: 0.12rem;
+        }
+
+        .座右铭区域 {
+            margin-top: 100px;
+            padding: 80px;
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            text-align: center;
+        }
+
+        .座右铭引号 {
+            font-size: 4rem;
+            color: var(--霓虹紫);
+            margin-bottom: 20px;
+        }
+
+        .座右铭文字 {
+            font-size: 1.8rem;
+            color: white;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .座右铭作者 {
+            font-size: 1.1rem;
+            color: var(--电光青);
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .实验室项目 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 50px;
+        }
+
+        .实验室项目卡片 {
+            position: relative;
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            border-radius: 18px;
+            overflow: hidden;
+            backdrop-filter: blur(15px);
+            transition: all 0.5s;
+        }
+
+        .实验室项目卡片:hover {
+            transform: translateY(-15px);
+            border-color: var(--电光青);
+            box-shadow: 0 30px 70px rgba(0, 212, 255, 0.35);
+        }
+
+        .实验室项目头部 {
+            height: 240px;
+            background: linear-gradient(135deg, var(--霓虹紫), var(--电光青));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .实验室项目主体 {
+            padding: 40px;
+        }
+
+        .实验室项目标题 {
+            font-size: 1.6rem;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .实验室项目描述 {
+            color: rgba(255, 255, 255, 0.72);
+            line-height: 2;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        .实验室项目技术栈 {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .技术标签 {
+            padding: 7px 18px;
+            background: rgba(123, 44, 191, 0.22);
+            border: 1px solid rgba(123, 44, 191, 0.45);
+            border-radius: 18px;
+            font-size: 0.88rem;
+            color: var(--霓虹紫);
+        }
+
+        .实验室项目链接 {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 14px 35px;
+            background: transparent;
+            border: 1px solid var(--电光青);
+            color: var(--电光青);
+            border-radius: 30px;
+            text-decoration: none;
+            transition: all 0.4s;
+            cursor: pointer;
+            font-size: 1.02rem;
+        }
+
+        .实验室项目链接:hover {
+            background: var(--电光青);
+            color: var(--深空黑);
+        }
+
+        .数据可视化区域 {
+            margin-top: 80px;
+            padding: 60px;
+            background: var(--玻璃背景);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            border-radius: 16px;
+            backdrop-filter: blur(15px);
+        }
+
+        .图表标题 {
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .图表容器 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .圆环图表 {
+            text-align: center;
+        }
+
+        .圆环容器 {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+        }
+
+        .圆环背景 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 12px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .圆环进度 {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 12px solid transparent;
+            border-top-color: var(--电光青);
+            border-right-color: var(--霓虹紫);
+            transform: rotate(-90deg);
+            animation: 圆环旋转 2s ease-out forwards;
+        }
+
+        @keyframes 圆环旋转 {
+            from { transform: rotate(-90deg); }
+        }
+
+        .圆环数值 {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .圆环标签 {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        @media (max-width: 768px) {
+            .主姓名 {
+                font-size: 2.5rem;
+                letter-spacing: 0.8rem;
+            }
+            .鱼容器 {
+                width: 260px;
+                height: 260px;
+            }
+            .投影效果 {
+                width: 300px;
+                height: 300px;
+            }
+            body {
+                cursor: auto;
+            }
+            .自定义光标 {
+                display: none;
+            }
+            .导航链接列表 {
+                gap: 15px;
+            }
+            .导航链接 {
+                font-size: 0.8rem;
+            }
+            .关于项目 {
+                flex-direction: column;
+                gap: 25px;
+            }
+            .关于统计 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .区块标题 {
+                font-size: 1.7rem;
+                letter-spacing: 0.35rem;
+            }
+            .服务列表 {
+                grid-template-columns: 1fr;
+            }
+            .实验室项目 {
+                grid-template-columns: 1fr;
+            }
+            .职位介绍 {
+                font-size: 1rem;
+                padding: 0 20px;
+            }
+            .座右铭区域 {
+                padding: 40px 25px;
+            }
+            .座右铭文字 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="鼠标痕迹容器" id="鼠标痕迹容器"></div>
+    <div class="鲲切换动画" id="鲲切换动画">
+        <div class="网格背景"></div>
+        <div class="扫描线层"></div>
+        <div class="鱼变鲲容器">
+            <div class="鱼形态">
+                <div class="鱼身主体"></div>
+                <div class="鱼眼主体"></div>
+                <div class="鱼尾主体"></div>
+                <div class="上鱼鳍主体"></div>
+            </div>
+        </div>
+        <div class="鲲形态">
+            <div class="鲲身体">
+                <div class="鲲眼睛"></div>
+                <div class="鲲翅膀"></div>
+                <div class="鲲数据流动" id="鲲数据流动"></div>
+            </div>
+        </div>
+        <p class="切换文字" id="切换文字">鲲鹏展翅</p>
+    </div>
+    <div class="矩阵雨容器" id="矩阵雨容器"></div>
+    <div class="自定义光标" id="自定义光标"></div>
+    <div class="扫描线"></div>
+    <div class="粒子容器" id="粒子容器"></div>
+
+    <nav class="导航栏">
+        <div class="导航标志" onclick="切换页面('首页')">张文旭</div>
+        <ul class="导航链接列表">
+            <li class="导航链接 激活" onclick="切换页面('首页')">首页</li>
+            <li class="导航链接" onclick="切换页面('博客')">博客</li>
+            <li class="导航链接" onclick="切换页面('技能')">技能</li>
+            <li class="导航链接" onclick="切换页面('关于')">关于</li>
+            <li class="导航链接" onclick="切换页面('实验室')">实验室</li>
+        </ul>
+    </nav>
+
+    <div id="页面-首页" class="页面 激活">
+        <section class="英雄区">
+            <div class="星空背景"></div>
+            
+            <div class="鱼容器">
+                <div class="终极投影"></div>
+                <div class="旋转光环"></div>
+                <div class="旋转光环"></div>
+                <div class="旋转光环"></div>
+                <div class="旋转光环"></div>
+                
+                <div class="机械鱼 显示" id="机械鱼">
+                    <div class="机械鱼身体">
+                        <div class="机械鱼鳞片"></div>
+                        <div class="机械鱼电路"></div>
+                    </div>
+                    <div class="机械鱼眼睛"></div>
+                    <div class="机械鱼尾巴"></div>
+                    <div class="机械鱼上鳍"></div>
+                    <div class="机械鱼下鳍"></div>
+                </div>
+                
+                <div class="机械鲲" id="机械鲲">
+                    <div class="机械鲲身体">
+                        <div class="机械鲲鳞片"></div>
+                        <div class="机械鲲电路"></div>
+                    </div>
+                    <div class="机械鲲眼睛"></div>
+                    <div class="机械鲲翅膀">
+                        <div class="机械鲲左翅膀"></div>
+                        <div class="机械鲲右翅膀"></div>
+                    </div>
+                    <div class="机械鲲尾巴"></div>
+                    <div class="机械鲲鲲鳍"></div>
+                </div>
+            </div>
+
+            <div class="姓名区域">
+                <h1 class="主姓名">张文旭</h1>
+                <p class="职位介绍">
+                    <span class="打字机效果" id="打字机"></span>
+                </p>
+            </div>
+
+            <div class="滚动提示">
+                <p class="滚动文字">向下滚动</p>
+                <div class="滚动箭头"></div>
+            </div>
+        </section>
+
+        <section class="内容区域">
+            <h2 class="区块标题">核心服务</h2>
+            <div class="卡片网格">
+                <div class="卡片">
+                    <div class="卡片图标">🤖</div>
+                    <h3 class="卡片标题">人工智能模型训练</h3>
+                    <p class="卡片描述">专业的模型训练与优化服务，从数据准备、清洗、标注，到模型选择、微调和部署上线，提供一站式解决方案。打造精准高效的智能系统，满足各类业务需求。</p>
+                </div>
+                <div class="卡片">
+                    <div class="卡片图标">⚡</div>
+                    <h3 class="卡片标题">提示词工程优化</h3>
+                    <p class="卡片描述">精心设计的提示词模板和优化策略，释放大语言模型的最大潜力。无论是内容创作、代码生成还是数据分析，都能让输出更精准、更符合预期，大幅提升工作效率。</p>
+                </div>
+                <div class="卡片">
+                    <div class="卡片图标">🔮</div>
+                    <h3 class="卡片标题">定制化模型微调</h3>
+                    <p class="卡片描述">基于企业或个人数据的定制化微调服务，让人工智能更懂你的需求。通过专业的数据处理和训练策略，打造专属的智能助手，提供精准、个性化的服务体验。</p>
+                </div>
+            </div>
+
+            <div class="服务专区">
+                <h2 class="区块标题">专业服务</h2>
+                <div class="服务卡片">
+                    <h3 class="服务标题">全方位人工智能解决方案</h3>
+                    <div class="服务列表">
+                        <div class="服务项">
+                            <h4 class="服务项标题">企业智能化转型</h4>
+                            <p class="服务项描述">为企业提供完整的AI转型咨询与实施方案，帮助企业在数字化时代抢占先机，提升核心竞争力。</p>
+                        </div>
+                        <div class="服务项">
+                            <h4 class="服务项标题">AI工具定制开发</h4>
+                            <p class="服务项描述">根据业务需求定制开发各类AI辅助工具，涵盖内容创作、数据分析、客服自动化等多个领域。</p>
+                        </div>
+                        <div class="服务项">
+                            <h4 class="服务项标题">团队技能培训</h4>
+                            <p class="服务项描述">提供专业的AI技能培训课程，帮助团队快速掌握最新的AI工具使用方法和最佳实践。</p>
+                        </div>
+                        <div class="服务项">
+                            <h4 class="服务项标题">技术架构设计</h4>
+                            <p class="服务项描述">设计高效、可扩展的AI技术架构，确保系统能够稳定运行并随着业务发展持续演进。</p>
+                        </div>
+                        <div class="服务项">
+                            <h4 class="服务项标题">数据资产管理</h4>
+                            <p class="服务项描述">帮助企业建立完善的数据资产管理体系，充分挖掘数据价值，为AI应用提供坚实基础。</p>
+                        </div>
+                        <div class="服务项">
+                            <h4 class="服务项标题">持续技术支持</h4>
+                            <p class="服务项描述">提供7×24小时技术支持服务，确保AI系统稳定运行，及时解决各类技术问题。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="数据可视化区域">
+                <h3 class="图表标题">技能熟练度概览</h3>
+                <div class="图表容器">
+                    <div class="圆环图表">
+                        <div class="圆环容器">
+                            <div class="圆环背景"></div>
+                            <div class="圆环进度" style="border-bottom-color: var(--洋红); animation-delay: 0s;"></div>
+                            <div class="圆环数值">96%</div>
+                        </div>
+                        <p class="圆环标签">提示词工程</p>
+                    </div>
+                    <div class="圆环图表">
+                        <div class="圆环容器">
+                            <div class="圆环背景"></div>
+                            <div class="圆环进度" style="border-bottom-color: var(--洋红); animation-delay: 0.3s;"></div>
+                            <div class="圆环数值">92%</div>
+                        </div>
+                        <p class="圆环标签">大模型应用</p>
+                    </div>
+                    <div class="圆环图表">
+                        <div class="圆环容器">
+                            <div class="圆环背景"></div>
+                            <div class="圆环进度" style="border-bottom-color: var(--洋红); animation-delay: 0.6s;"></div>
+                            <div class="圆环数值">88%</div>
+                        </div>
+                        <p class="圆环标签">模型微调</p>
+                    </div>
+                    <div class="圆环图表">
+                        <div class="圆环容器">
+                            <div class="圆环背景"></div>
+                            <div class="圆环进度" style="border-bottom-color: var(--洋红); animation-delay: 0.9s;"></div>
+                            <div class="圆环数值">93%</div>
+                        </div>
+                        <p class="圆环标签">蟒蛇编程</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="页脚">
+            <p class="页脚文字">输出 "欢迎来到人工智能的未来世界"</p>
+            <p class="科乐美提示">试试科乐美秘籍：↑↑↓↓←→←→字母B字母A</p>
+        </footer>
+    </div>
+
+    <div id="页面-博客" class="页面">
+        <section class="内容区域">
+            <h2 class="区块标题">博客文章</h2>
+            <div class="博客时间线">
+                <div class="博客项目">
+                    <p class="博客日期">二〇二六年四月七日</p>
+                    <h3 class="博客标题">克劳德代码九大核心技能深度解析</h3>
+                    <p class="博客摘要">深入探索克劳德代码的九大核心技能，从规划组到执行组，从专项组到兜底组，全方位提升你的人工智能编程效率。本文详细介绍每个技能的使用场景和最佳实践。</p>
+                    <div class="博客标签">
+                        <span class="博客标签项">人工智能</span>
+                        <span class="博客标签项">克劳德</span>
+                        <span class="博客标签项">效率提升</span>
+                    </div>
+                </div>
+                <div class="博客项目">
+                    <p class="博客日期">二〇二六年三月二十八日</p>
+                    <h3 class="博客标题">提示词工程进阶指南：十五个实用技巧</h3>
+                    <p class="博客摘要">如何写出让人工智能秒懂的提示词？从基础到高级，分享我总结的十五个实用技巧，包括角色设定、任务分解、思维链引导等方法。</p>
+                    <div class="博客标签">
+                        <span class="博客标签项">提示词</span>
+                        <span class="博客标签项">实用技巧</span>
+                        <span class="博客标签项">效率工具</span>
+                    </div>
+                </div>
+                <div class="博客项目">
+                    <p class="博客日期">二〇二六年三月十五日</p>
+                    <h3 class="博客标题">笔记本语言模型零幻觉体验：基于个人文档的智能问答</h3>
+                    <p class="博客摘要">谷歌推出的笔记本语言模型工具彻底解决了人工智能幻觉问题！它只基于你上传的个人文档进行回答，让人工智能的回答更可靠、更准确。</p>
+                    <div class="博客标签">
+                        <span class="博客标签项">谷歌</span>
+                        <span class="博客标签项">效率工具</span>
+                        <span class="博客标签项">知识管理</span>
+                    </div>
+                </div>
+                <div class="博客项目">
+                    <p class="博客日期">二〇二六年二月二十日</p>
+                    <h3 class="博客标题">从蟒蛇编程入门到人工智能实战：我的完整学习路径分享</h3>
+                    <p class="博客摘要">作为一名人工智能训练师，我想分享一下我的完整学习路径。从蟒蛇编程基础开始，到机器学习入门，再到深度学习实战。</p>
+                    <div class="博客标签">
+                        <span class="博客标签项">蟒蛇编程</span>
+                        <span class="博客标签项">机器学习</span>
+                        <span class="博客标签项">学习路径</span>
+                    </div>
+                </div>
+                <div class="博客项目">
+                    <p class="博客日期">二〇二六年一月十日</p>
+                    <h3 class="博客标题">小红书内容创作秘籍：如何用人工智能打造爆款笔记</h3>
+                    <p class="博客摘要">在小红书这个平台上，优质内容是获得关注的关键。本文分享我如何利用人工智能工具提升内容创作效率，包括选题策划、文案撰写等全流程技巧。</p>
+                    <div class="博客标签">
+                        <span class="博客标签项">小红书</span>
+                        <span class="博客标签项">内容创作</span>
+                        <span class="博客标签项">自媒体运营</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="页面-技能" class="页面">
+        <section class="内容区域">
+            <h2 class="区块标题">技能图谱</h2>
+            
+            <div class="技能网络">
+                <p class="技能分类">人工智能与机器学习</p>
+                
+                <div class="技能节点" onclick="显示技能详情('提示词工程', '专家级', '精通各类大语言模型的提示词设计与优化，能够根据不同场景定制精准的提示策略。', ['内容创作辅助', '代码生成优化', '数据分析指导', '多轮对话设计', '思维链引导'])">
+                    <p class="技能名称">提示词工程</p>
+                    <div class="技能等级">
+                        <div class="技能等级填充" style="width: 96%"></div>
+                    </div>
+                </div>
+                <div class="技能节点" onclick="显示技能详情('模型微调', '资深级', '熟练掌握大语言模型微调技术，能够基于专业数据进行定制化训练，打造专属模型。', ['LoRA微调', '全量微调', '指令数据集构建', '模型评估优化', '部署上线'])">
+                    <p class="技能名称">模型微调</p>
+                    <div class="技能等级">
+                        <div class="技能等级填充" style="width: 88%"></div>
+                    </div>
+                </div>
+                <div class="技能节点" onclick="显示技能详情('大语言模型应用', '专家级', '深入理解大语言模型原理，能够灵活应用于各类业务场景，解决复杂问题。', ['文档智能处理', '智能客服系统', '内容自动生成', '代码辅助开发', '知识问答系统'])">
+                    <p class="技能名称">大语言模型应用</p>
+                    <div class="技能等级">
+                        <div class="技能等级填充" style="width: 92%"></div>
+                    </div>
+                </div>
+                <div class="技能节点" onclick="显示技能详情('数据预处理', '资深级', '掌握数据清洗、标注、增强等技术，为模型训练提供高质量的数据支撑。', ['数据清洗', '数据标注', '数据增强', '特征工程', '数据集构建'])">
+                    <p class="技能名称">数据预处理</p>
+                    <div class="技能等级">
+                        <div class="技能等级填充" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <p class="技能分类">编程开发</p>
+                
+                <div class="技能节点" onclick="显示技能详情('蟒蛇编程', '专家级', '精通蟒蛇编程语言，熟练使用各类数据科学和人工智能库，能够独立完成复杂项目。', ['数据分析', '网络爬虫', '自动化脚本', '网页后端开发', '人工智能模型开发'])">
+                    <p class="技能名称">蟒蛇编程</p>
+                    <div class="技能等级">
+                        <div class="技能等级填充" style="width: 93%"></div>
+                    </div>
+                </div>
+                <div class="技能节点" onclick="显示技能详情('网页脚本编程', '资深级', '熟练掌握网页脚本编程，能够开发交互式网页应用和前端特效。', ['交互式网页开发', '动画效果实现', '数据可视化', '应用程序接口调用', '前端框架使用'])">
+                    <p class="技能名称">网页脚本编程</p>
+                    <div class="技能等级">
+                        <div class="技能等级填充" style="width: 87%"></div>
+                    </div>
+                </div>
+
+                <p class="技能分类">工具与平台</p>
+                
+                <div class="技能节点" onclick="显示技能详情('吉特版本控制', '专家级', '精通吉特版本控制系统，能够高效管理代码版本，团队协作经验丰富。', ['代码版本管理', '分支管理策略', '代码审查', '冲突解决', '远程仓库管理'])">
+                    <p class="技能名称">吉特版本控制</p>
+                    <div class="技能等级">
+                        <div class="技能等级填充" style="width: 96%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="技能弹窗" class="技能弹窗">
+        <div class="技能弹窗内容">
+            <span class="关闭按钮" onclick="关闭技能弹窗()">×</span>
+            <h3 class="弹窗标题" id="弹窗标题"></h3>
+            <p class="弹窗等级" id="弹窗等级"></p>
+            <p class="弹窗描述" id="弹窗描述"></p>
+            <div class="弹窗应用场景">
+                <h4 class="应用场景标题">应用场景</h4>
+                <ul class="应用场景列表" id="应用场景列表"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="页面-关于" class="页面">
+        <section class="内容区域">
+            <h2 class="区块标题">关于我</h2>
+            
+            <div class="关于统计">
+                <div class="统计卡片">
+                    <p class="统计数字" id="统计年数">0</p>
+                    <p class="统计标签">年从业经验</p>
+                </div>
+                <div class="统计卡片">
+                    <p class="统计数字" id="统计项目">0</p>
+                    <p class="统计标签">完成项目数</p>
+                </div>
+                <div class="统计卡片">
+                    <p class="统计数字" id="统计模型">0</p>
+                    <p class="统计标签">训练模型数</p>
+                </div>
+                <div class="统计卡片">
+                    <p class="统计数字" id="统计文章">0</p>
+                    <p class="统计标签">发布文章数</p>
+                </div>
+            </div>
+
+            <div class="关于时间线">
+                <div class="关于项目">
+                    <div class="关于年份">二〇二四</div>
+                    <div class="关于内容">
+                        <h3 class="关于标题">人工智能训练师 & 技术顾问</h3>
+                        <p class="关于描述">专注于大语言模型应用开发与提示词工程，帮助企业和团队提升人工智能工具使用效率，打造智能化工作流。</p>
+                    </div>
+                </div>
+                <div class="关于项目">
+                    <div class="关于年份">二〇二二</div>
+                    <div class="关于内容">
+                        <h3 class="关于标题">全栈开发工程师</h3>
+                        <p class="关于描述">参与多个大型网页应用开发项目，从前端到后端全栈开发，积累了丰富的实战经验。</p>
+                    </div>
+                </div>
+                <div class="关于项目">
+                    <div class="关于年份">二〇二〇</div>
+                    <div class="关于内容">
+                        <h3 class="关于标题">开启人工智能探索之旅</h3>
+                        <p class="关于描述">从蟒蛇编程开始学习编程，逐渐深入机器学习与人工智能领域。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="座右铭区域">
+                <div class="座右铭引号">"</div>
+                <p class="座右铭文字">在人工智能的浪潮中，我们既是冲浪者，也是造浪者。保持好奇，持续学习，用技术创造更美好的未来。</p>
+                <p class="座右铭作者">— 张文旭</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="页面-实验室" class="页面">
+        <section class="内容区域">
+            <h2 class="区块标题">项目实验室</h2>
+            
+            <div class="实验室项目">
+                <div class="实验室项目卡片">
+                    <div class="实验室项目头部">🤖</div>
+                    <div class="实验室项目主体">
+                        <h3 class="实验室项目标题">个人网站</h3>
+                        <p class="实验室项目描述">你正在浏览的这个网站！纯超文本标记语言、层叠样式表和网页脚本实现的科幻风格个人网站，包含机械鱼动画、粒子系统、扫描线效果、自定义光标、矩阵雨背景、数据可视化等多个炫酷特效。</p>
+                        <div class="实验室项目技术栈">
+                            <span class="技术标签">超文本标记语言</span>
+                            <span class="技术标签">层叠样式表</span>
+                            <span class="技术标签">网页脚本</span>
+                        </div>
+                        <button class="实验室项目链接">查看项目</button>
+                    </div>
+                </div>
+                <div class="实验室项目卡片">
+                    <div class="实验室项目头部">📚</div>
+                    <div class="实验室项目主体">
+                        <h3 class="实验室项目标题">人工智能智能笔记助手</h3>
+                        <p class="实验室项目描述">基于笔记本语言模型打造的智能笔记助手，支持自动整理会议纪要、课堂笔记、文献资料等。</p>
+                        <div class="实验室项目技术栈">
+                            <span class="技术标签">笔记本语言模型</span>
+                            <span class="技术标签">蟒蛇编程</span>
+                            <span class="技术标签">快速应用程序接口</span>
+                        </div>
+                        <button class="实验室项目链接">查看项目</button>
+                    </div>
+                </div>
+                <div class="实验室项目卡片">
+                    <div class="实验室项目头部">⚡</div>
+                    <div class="实验室项目主体">
+                        <h3 class="实验室项目标题">提示词模板库</h3>
+                        <p class="实验室项目描述">收集整理了各类实用的提示词模板，涵盖内容创作、编程辅助、数据分析、学习辅导等多个场景。</p>
+                        <div class="实验室项目技术栈">
+                            <span class="技术标签">反应框架</span>
+                            <span class="技术标签">顺风样式</span>
+                            <span class="技术标签">构建工具</span>
+                        </div>
+                        <button class="实验室项目链接">查看项目</button>
+                    </div>
+                </div>
+                <div class="实验室项目卡片">
+                    <div class="实验室项目头部">🎨</div>
+                    <div class="实验室项目主体">
+                        <h3 class="实验室项目标题">人工智能图像生成助手</h3>
+                        <p class="实验室项目描述">基于稳定扩散和中途之旅的图像生成辅助工具，提供丰富的提示词模板和参数预设。</p>
+                        <div class="实验室项目技术栈">
+                            <span class="技术标签">蟒蛇编程</span>
+                            <span class="技术标签">梯度界面</span>
+                            <span class="技术标签">稳定扩散</span>
+                        </div>
+                        <button class="实验室项目链接">查看项目</button>
+                    </div>
+                </div>
+                <div class="实验室项目卡片">
+                    <div class="实验室项目头部">🎵</div>
+                    <div class="实验室项目主体">
+                        <h3 class="实验室项目标题">音频内容总结工具</h3>
+                        <p class="实验室项目描述">自动将录音、会议、讲座等音频内容转换为文字，并生成结构化的总结摘要。</p>
+                        <div class="实验室项目技术栈">
+                            <span class="技术标签">语音识别</span>
+                            <span class="技术标签">大语言模型</span>
+                            <span class="技术标签">音频处理</span>
+                        </div>
+                        <button class="实验室项目链接">查看项目</button>
+                    </div>
+                </div>
+                <div class="实验室项目卡片">
+                    <div class="实验室项目头部">📊</div>
+                    <div class="实验室项目主体">
+                        <h3 class="实验室项目标题">小红书爆款笔记生成器</h3>
+                        <p class="实验室项目描述">专门针对小红书平台的内容生成工具，内置爆款选题库、文案模板库、违禁词检测等功能。</p>
+                        <div class="实验室项目技术栈">
+                            <span class="技术标签">内容分析</span>
+                            <span class="技术标签">模板引擎</span>
+                            <span class="技术标签">违禁词库</span>
+                        </div>
+                        <button class="实验室项目链接">查看项目</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const 光标 = document.querySelector('.自定义光标');
+        const 粒子容器 = document.getElementById('粒子容器');
+        const 机械鱼元素 = document.getElementById('机械鱼');
+        const 机械鲲元素 = document.getElementById('机械鲲');
+        const 矩阵雨容器 = document.getElementById('矩阵雨容器');
+        const 鼠标痕迹容器 = document.getElementById('鼠标痕迹容器');
+        const 鲲切换动画 = document.getElementById('鲲切换动画');
+
+        创建矩阵雨();
+        创建鲲数据粒子();
+        启动鱼鲲随机切换();
+
+        let 下一个页面 = '首页';
+        let 当前显示 = '鱼';
+
+        function 启动鱼鲲随机切换() {
+            切换鱼鲲();
+        }
+
+        function 切换鱼鲲() {
+            const 随机间隔 = 5000 + Math.random() * 10000;
+            
+            setTimeout(() => {
+                if (当前显示 === '鱼') {
+                    机械鱼元素.classList.remove('显示');
+                    setTimeout(() => {
+                        机械鲲元素.classList.add('显示');
+                        当前显示 = '鲲';
+                    }, 800);
+                } else {
+                    机械鲲元素.classList.remove('显示');
+                    setTimeout(() => {
+                        机械鱼元素.classList.add('显示');
+                        当前显示 = '鱼';
+                    }, 800);
+                }
+                
+                切换鱼鲲();
+            }, 随机间隔);
+        }
+
+        function 创建矩阵雨() {
+            const 字符集 = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            const 列数 = 40;
+
+            for (let i = 0; i < 列数; i++) {
+                const 列 = document.createElement('div');
+                列.className = '矩阵雨列';
+                列.style.left = (i * (100 / 列数)) + '%';
+                列.style.animationDuration = (5 + Math.random() * 10) + 's';
+                列.style.animationDelay = (Math.random() * 5) + 's';
+                
+                let 文本 = '';
+                const 长度 = 10 + Math.floor(Math.random() * 15);
+                for (let j = 0; j < 长度; j++) {
+                    文本 += 字符集[Math.floor(Math.random() * 字符集.length)];
+                }
+                列.textContent = 文本;
+                矩阵雨容器.appendChild(列);
+            }
+        }
+
+        function 创建鲲数据粒子() {
+            const 容器 = document.getElementById('鲲数据流动');
+            if (!容器) return;
+            for (let i = 0; i < 30; i++) {
+                const 粒子 = document.createElement('div');
+                粒子.className = '数据粒子';
+                粒子.style.left = Math.random() * 100 + '%';
+                粒子.style.animationDelay = Math.random() * 2 + 's';
+                粒子.style.animationDuration = (1 + Math.random() * 2) + 's';
+                容器.appendChild(粒子);
+            }
+        }
+
+        let 上次痕迹时间 = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            光标.style.left = e.clientX - 12 + 'px';
+            光标.style.top = e.clientY - 12 + 'px';
+
+            const 现在 = Date.now();
+            if (现在 - 上次痕迹时间 > 30) {
+                创建鼠标痕迹(e.clientX, e.clientY);
+                上次痕迹时间 = 现在;
+            }
+
+            if (Math.random() > 0.8) {
+                创建粒子(e.clientX, e.clientY);
+            }
+
+            if (机械鱼元素) {
+                const 鱼矩形 = 机械鱼元素.getBoundingClientRect();
+                const 鱼中心X = 鱼矩形.left + 鱼矩形.width / 2;
+                const 鱼中心Y = 鱼矩形.top + 鱼矩形.height / 2;
+                const 角度 = Math.atan2(e.clientY - 鱼中心Y, e.clientX - 鱼中心X) * (180 / Math.PI);
+                机械鱼元素.style.transform = `rotateY(${角度 * 0.12}deg) rotateX(${-角度 * 0.06}deg)`;
+            }
+        });
+
+        function 创建鼠标痕迹(x, y) {
+            const 痕迹 = document.createElement('div');
+            痕迹.className = '鼠标痕迹';
+            痕迹.style.left = x - 6 + 'px';
+            痕迹.style.top = y - 6 + 'px';
+            
+            const 颜色列表 = ['#00d4ff', '#7b2cbf', '#ff0080'];
+            const 随机颜色 = 颜色列表[Math.floor(Math.random() * 颜色列表.length)];
+            痕迹.style.background = 随机颜色;
+            痕迹.style.boxShadow = `0 0 15px ${随机颜色}`;
+            
+            鼠标痕迹容器.appendChild(痕迹);
+            
+            setTimeout(() => {
+                痕迹.remove();
+            }, 1200);
+        }
+
+        document.querySelectorAll('.卡片, .滚动提示, .导航链接, .导航标志, .技能节点, .博客项目, .实验室项目卡片, .实验室项目链接, .服务项, .统计卡片, .关闭按钮').forEach(元素 => {
+            元素.addEventListener('mouseenter', () => {
+                光标.classList.add('悬停');
+            });
+            元素.addEventListener('mouseleave', () => {
+                光标.classList.remove('悬停');
+            });
+        });
+
+        function 创建粒子(x, y) {
+            const 粒子 = document.createElement('div');
+            粒子.className = '粒子';
+            粒子.style.left = x + 'px';
+            粒子.style.top = y + 'px';
+            
+            const 颜色列表 = ['#00d4ff', '#7b2cbf', '#ff0080'];
+            const 随机颜色 = 颜色列表[Math.floor(Math.random() * 颜色列表.length)];
+            粒子.style.background = 随机颜色;
+            粒子.style.boxShadow = `0 0 12px ${随机颜色}`;
+            
+            const 偏移X = (Math.random() - 0.5) * 70;
+            const 偏移Y = (Math.random() - 0.5) * 70;
+            粒子.style.transform = `translate(${偏移X}px, ${偏移Y}px)`;
+            
+            粒子容器.appendChild(粒子);
+            
+            setTimeout(() => {
+                粒子.remove();
+            }, 2500);
+        }
+
+        const 科乐美秘籍 = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+        let 科乐美索引 = 0;
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 科乐美秘籍[科乐美索引]) {
+                科乐美索引++;
+                if (科乐美索引 === 科乐美秘籍.length) {
+                    激活彩蛋();
+                    科乐美索引 = 0;
+                }
+            } else {
+                科乐美索引 = 0;
+            }
+        });
+
+        function 激活彩蛋() {
+            document.body.style.animation = 'none';
+            document.body.style.background = 'linear-gradient(45deg, #050508, #7b2cbf, #00d4ff, #ff0080, #050508)';
+            document.body.style.backgroundSize = '400% 400%';
+            document.body.style.animation = '彩虹 3.5s ease infinite';
+            
+            const 样式 = document.createElement('style');
+            样式.textContent = `
+                @keyframes 彩虹 {
+                    0% { background-position: 0% 50%; }
+                    50% { background-position: 100% 50%; }
+                    100% { background-position: 0% 50%; }
+                }
+            `;
+            document.head.appendChild(样式);
+
+            setTimeout(() => {
+                document.body.style.animation = '';
+                document.body.style.background = '';
+                document.body.style.backgroundSize = '';
+                样式.remove();
+            }, 5500);
+        }
+
+        function 切换页面(页面名称) {
+            const 页面映射 = {
+                '首页': '页面-首页',
+                '博客': '页面-博客',
+                '技能': '页面-技能',
+                '关于': '页面-关于',
+                '实验室': '页面-实验室'
+            };
+
+            const 当前激活页面 = document.querySelector('.页面.激活');
+            if (当前激活页面 && 当前激活页面.id === 页面映射[页面名称]) {
+                return;
+            }
+
+            下一个页面 = 页面名称;
+            
+            const 切换文字元素 = document.getElementById('切换文字');
+            const 文字映射 = {
+                '首页': '欢迎回家',
+                '博客': '阅读时光',
+                '技能': '技能图谱',
+                '关于': '认识我吧',
+                '实验室': '探索未知'
+            };
+            切换文字元素.textContent = 文字映射[页面名称];
+
+            鲲切换动画.classList.add('显示');
+
+            setTimeout(() => {
+                document.querySelectorAll('.页面').forEach(页 => 页.classList.remove('激活'));
+                document.querySelectorAll('.导航链接').forEach(链接 => 链接.classList.remove('激活'));
+                
+                const 目标页面ID = 页面映射[页面名称];
+                document.getElementById(目标页面ID).classList.add('激活');
+                event.target.classList.add('激活');
+
+                if (页面名称 === '技能') {
+                    setTimeout(() => {
+                        document.querySelectorAll('.技能等级填充').forEach(进度条 => {
+                            const 宽度 = 进度条.style.width;
+                            进度条.style.width = '0%';
+                            setTimeout(() => {
+                                进度条.style.width = 宽度;
+                            }, 150);
+                        });
+                    }, 250);
+                }
+
+                if (页面名称 === '关于') {
+                    启动数字动画();
+                }
+
+                window.scrollTo(0, 0);
+            }, 1500);
+
+            setTimeout(() => {
+                鲲切换动画.classList.remove('显示');
+            }, 2500);
+        }
+
+        const 打字机元素 = document.getElementById('打字机');
+        const 职位列表 = [
+            '人工智能训练师',
+            '提示词工程专家',
+            '全栈开发工程师',
+            '技术创新探索者',
+            '内容创作顾问'
+        ];
+        let 当前职位索引 = 0;
+        let 当前字符索引 = 0;
+        let 删除模式 = false;
+
+        function 打字机效果() {
+            const 当前职位 = 职位列表[当前职位索引];
+            
+            if (删除模式) {
+                打字机元素.textContent = 当前职位.substring(0, 当前字符索引 - 1);
+                当前字符索引--;
+            } else {
+                打字机元素.textContent = 当前职位.substring(0, 当前字符索引 + 1);
+                当前字符索引++;
+            }
+
+            let 打字速度 = 删除模式 ? 50 : 100;
+
+            if (!删除模式 && 当前字符索引 === 当前职位.length) {
+                打字速度 = 2000;
+                删除模式 = true;
+            } else if (删除模式 && 当前字符索引 === 0) {
+                删除模式 = false;
+                当前职位索引 = (当前职位索引 + 1) % 职位列表.length;
+                打字速度 = 500;
+            }
+
+            setTimeout(打字机效果, 打字速度);
+        }
+
+        打字机效果();
+
+        function 显示技能详情(名称, 等级, 描述, 应用场景) {
+            document.getElementById('弹窗标题').textContent = 名称;
+            document.getElementById('弹窗等级').textContent = '等级: ' + 等级;
+            document.getElementById('弹窗描述').textContent = 描述;
+            
+            const 场景列表 = document.getElementById('应用场景列表');
+            场景列表.innerHTML = '';
+            应用场景.forEach(场景 => {
+                const li = document.createElement('li');
+                li.textContent = 场景;
+                场景列表.appendChild(li);
+            });
+
+            document.getElementById('技能弹窗').classList.add('显示');
+        }
+
+        function 关闭技能弹窗() {
+            document.getElementById('技能弹窗').classList.remove('显示');
+        }
+
+        document.getElementById('技能弹窗').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('技能弹窗')) {
+                关闭技能弹窗();
+            }
+        });
+
+        function 启动数字动画() {
+            数字滚动动画('统计年数', 6, 2000);
+            数字滚动动画('统计项目', 56, 2000);
+            数字滚动动画('统计模型', 23, 2000);
+            数字滚动动画('统计文章', 42, 2000);
+        }
+
+        function 数字滚动动画(元素ID, 目标值, 持续时间) {
+            const 元素 = document.getElementById(元素ID);
+            const 开始时间 = performance.now();
+            const 初始值 = 0;
+
+            function 更新(当前时间) {
+                const 经过时间 = 当前时间 - 开始时间;
+                const 进度 = Math.min(经过时间 / 持续时间, 1);
+                
+                const 缓动进度 = 1 - Math.pow(1 - 进度, 3);
+                const 当前值 = Math.floor(初始值 + (目标值 - 初始值) * 缓动进度);
+                
+                元素.textContent = 当前值 + (目标值 > 10 ? '' : '+');
+                
+                if (进度 < 1) {
+                    requestAnimationFrame(更新);
+                }
+            }
+
+            requestAnimationFrame(更新);
+        }
+
+        document.querySelectorAll('.卡片, .滚动提示, .导航链接, .导航标志, .技能节点, .博客项目, .实验室项目卡片, .实验室项目链接, .服务项, .统计卡片').forEach(元素 => {
+            元素.style.cursor = 'none';
+        });
+    </script>
+</body>
+</html>
